@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pacen Craghead | Principal Data Scientist</title>
+  <!-- Google Fonts: JetBrains Mono for typewriter aesthetics & Inter for crisp readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Custom Theme Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090e',
+              900: '#0b0f17',
+              850: '#101622',
+              800: '#161e2e',
+              700: '#1f2a40',
+            },
+            accent: {
+              cyan: '#38bdf8',
+              emerald: '#34d399',
+            }
+          },
+          animation: {
+            'blink': 'blink 1s step-end infinite',
+            'fade-in': 'fadeIn 0.35s ease-out forwards',
+          },
+          keyframes: {
+            blink: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-obsidian-950 text-slate-200 font-sans antialiased selection:bg-accent-cyan/20 selection:text-accent-cyan min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       STICKY TOP NAVIGATION BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 w-full bg-obsidian-950/85 backdrop-blur-md border-b border-slate-800/80 transition-colors">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Brand / Terminal Identifier -->
+        <button 
+          type="button"
+          onclick="navigateTo('home')" 
+          class="flex items-center gap-2.5 text-left group focus:outline-none rounded-lg py-1.5 px-2 -ml-2 hover:bg-slate-900/60 transition"
+          aria-label="Navigate to Home"
+        >
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-accent-emerald shadow-[0_0_10px_rgba(52,211,153,0.6)]"></span>
+          <span class="font-mono text-sm sm:text-base font-semibold tracking-tight text-slate-100 group-hover:text-accent-cyan transition-colors">
+            pacen.craghead<span class="text-accent-cyan">~</span>$
+          </span>
+        </button>
+
+        <!-- Desktop Navigation (Three Distinct Tabs: Home, Projects, About) -->
+        <nav class="hidden md:flex items-center space-x-2" aria-label="Main Navigation">
+          
+          <!-- Tab 1: Home -->
+          <button
+            id="nav-tab-home"
+            type="button"
+            onclick="navigateTo('home')"
+            class="nav-tab font-mono text-sm px-4 py-2 rounded-lg text-accent-cyan bg-slate-900/90 border border-slate-800 transition-all duration-200"
+          >
+            Home
+          </button>
+
+          <!-- Tab 2: Projects (with Hover & Click Dropdown) -->
+          <div 
+            id="desktop-projects-wrapper" 
+            class="relative"
+            onmouseenter="openDesktopDropdown()"
+            onmouseleave="closeDesktopDropdownWithDelay()"
+          >
+            <button
+              id="nav-tab-projects"
+              type="button"
+              onclick="toggleDesktopDropdown(event)"
+              aria-expanded="false"
+              aria-haspopup="true"
+              class="nav-tab font-mono text-sm px-4 py-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-900/60 border border-transparent transition-all duration-200 inline-flex items-center gap-1.5"
+            >
+              <span>Projects</span>
+              <svg id="desktop-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Desktop Styled Dropdown Menu -->
+            <div
+              id="desktop-projects-menu"
+              role="menu"
+              aria-orientation="vertical"
+              class="hidden opacity-0 translate-y-1 transition-all duration-200 absolute right-0 mt-2 w-80 rounded-xl bg-obsidian-900 border border-slate-800 shadow-2xl shadow-black/70 overflow-hidden z-50"
+            >
+              <div class="px-4 py-2.5 border-b border-slate-800/80 bg-obsidian-950/60 flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Selected Case Studies</span>
+                <button 
+                  type="button" 
+                  onclick="navigateTo('projects-all')" 
+                  class="font-mono text-[11px] text-accent-cyan hover:underline"
+                >
+                  View All &rarr;
+                </button>
+              </div>
+              
+              <div class="p-1.5 space-y-1">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onclick="navigateTo('project-causal')"
+                  class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800/75 transition group flex items-start gap-3"
+                >
+                  <span class="font-mono text-xs text-accent-emerald mt-0.5">01</span>
+                  <div>
+                    <div class="font-mono text-xs font-medium text-slate-100 group-hover:text-accent-cyan transition-colors">
+                      Causal Pricing Engine
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">Double ML &amp; uplift modeling at scale</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onclick="navigateTo('project-rag')"
+                  class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800/75 transition group flex items-start gap-3"
+                >
+                  <span class="font-mono text-xs text-accent-cyan mt-0.5">02</span>
+                  <div>
+                    <div class="font-mono text-xs font-medium text-slate-100 group-hover:text-accent-cyan transition-colors">
+                      Clinical NLP &amp; GraphRAG
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">Biomedical entity extraction &amp; retrieval</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onclick="navigateTo('project-forecast')"
+                  class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800/75 transition group flex items-start gap-3"
+                >
+                  <span class="font-mono text-xs text-accent-emerald mt-0.5">03</span>
+                  <div>
+                    <div class="font-mono text-xs font-medium text-slate-100 group-hover:text-accent-cyan transition-colors">
+                      Grid Load Forecasting
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">Temporal fusion transformers for energy</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onclick="navigateTo('project-anomaly')"
+                  class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800/75 transition group flex items-start gap-3"
+                >
+                  <span class="font-mono text-xs text-accent-cyan mt-0.5">04</span>
+                  <div>
+                    <div class="font-mono text-xs font-medium text-slate-100 group-hover:text-accent-cyan transition-colors">
+                      Streaming Fraud Detection
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">Sub-15ms graph neural inference</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: About -->
+          <button
+            id="nav-tab-about"
+            type="button"
+            onclick="navigateTo('about')"
+            class="nav-tab font-mono text-sm px-4 py-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-900/60 border border-transparent transition-all duration-200"
+          >
+            About
+          </button>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <div class="flex md:hidden">
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            onclick="toggleMobileMenu()"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
+            class="p-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 focus:outline-none transition"
+          >
+            <span class="sr-only">Open main menu</span>
+            <!-- Hamburger Icon -->
+            <svg id="icon-hamburger" class="block h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Close Icon -->
+            <svg id="icon-close" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Responsive Menu Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-obsidian-900 border-b border-slate-800 px-4 pt-3 pb-5 space-y-2">
+      <!-- Mobile Home Tab -->
+      <button
+        id="mobile-tab-home"
+        type="button"
+        onclick="navigateTo('home'); closeMobileMenu();"
+        class="w-full text-left font-mono text-sm px-3.5 py-3 rounded-lg bg-slate-800/80 text-accent-cyan flex items-center justify-between"
+      >
+        <span>Home</span>
+        <span class="text-xs text-slate-500">/index</span>
+      </button>
+
+      <!-- Mobile Projects Accordion Tab -->
+      <div class="rounded-lg border border-slate-800/90 bg-obsidian-950/50 overflow-hidden">
+        <button
+          id="mobile-tab-projects"
+          type="button"
+          onclick="toggleMobileProjectsAccordion()"
+          aria-expanded="false"
+          class="w-full text-left font-mono text-sm px-3.5 py-3 text-slate-300 hover:text-white flex items-center justify-between"
+        >
+          <span>Projects</span>
+          <svg id="mobile-projects-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Mobile Projects Dropdown List -->
+        <div id="mobile-projects-list" class="hidden border-t border-slate-800/80 px-2 py-2 space-y-1 bg-obsidian-900/70">
+          <button
+            type="button"
+            onclick="navigateTo('projects-all'); closeMobileMenu();"
+            class="w-full text-left font-mono text-xs px-3 py-2.5 rounded-md text-accent-cyan hover:bg-slate-800/70 transition"
+          >
+            &rarr; All Projects Overview
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('project-causal'); closeMobileMenu();"
+            class="w-full text-left font-mono text-xs px-3 py-2.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
+          >
+            01. Causal Pricing Engine
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('project-rag'); closeMobileMenu();"
+            class="w-full text-left font-mono text-xs px-3 py-2.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
+          >
+            02. Clinical NLP &amp; GraphRAG
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('project-forecast'); closeMobileMenu();"
+            class="w-full text-left font-mono text-xs px-3 py-2.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
+          >
+            03. Grid Load Forecasting
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('project-anomaly'); closeMobileMenu();"
+            class="w-full text-left font-mono text-xs px-3 py-2.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
+          >
+            04. Streaming Fraud Detection
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile About Tab -->
+      <button
+        id="mobile-tab-about"
+        type="button"
+        onclick="navigateTo('about'); closeMobileMenu();"
+        class="w-full text-left font-mono text-sm px-3.5 py-3 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 flex items-center justify-between"
+      >
+        <span>About</span>
+        <span class="text-xs text-slate-500">/bio</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT AREA (Dynamic Views + Hero Section)
+       ===================================================================== -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+
+    <!-- 1. HOME VIEW (Hero Section + Minimalist Featured Highlights) -->
+    <section id="view-home" class="view-section animate-fade-in space-y-16">
+      
+      <!-- Hero Block -->
+      <div class="max-w-3xl space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 font-mono text-xs text-accent-emerald">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent-emerald animate-pulse"></span>
+          <span>PRINCIPAL DATA SCIENTIST &bull; ML SYSTEMS</span>
+        </div>
+
+        <h1 class="font-mono text-3xl sm:text-5xl font-bold tracking-tight text-slate-50 leading-tight">
+          Pacen Craghead
+        </h1>
+
+        <!-- Typewriter Subheading -->
+        <div class="font-mono text-base sm:text-xl text-accent-cyan min-h-[1.75rem] flex items-center">
+          <span class="text-slate-500 mr-2">&gt;</span>
+          <span id="typewriter-text"></span>
+          <span class="inline-block w-2.5 h-5 bg-accent-cyan ml-1 animate-blink" aria-hidden="true"></span>
+        </div>
+
+        <!-- Brief, High-Impact Biography -->
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed font-normal">
+          I architect statistical machine learning systems, causal inference pipelines, and production LLM architectures that turn noisy enterprise telemetry into measurable decisions. Over 8+ years across fintech and computational biology, I have deployed models that reduced forecasting error by 34% and saved $18M+ annually.
+        </p>
+
+        <!-- Primary Action Buttons -->
+        <div class="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onclick="navigateTo('projects-all')"
+            class="font-mono text-xs sm:text-sm font-medium px-5 py-3 rounded-lg bg-accent-cyan text-obsidian-950 hover:bg-sky-300 transition shadow-lg shadow-accent-cyan/10"
+          >
+            Explore Projects &rarr;
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('about')"
+            class="font-mono text-xs sm:text-sm font-medium px-5 py-3 rounded-lg bg-slate-900 text-slate-200 border border-slate-800 hover:border-slate-700 hover:bg-slate-800/80 transition"
+          >
+            Read Bio &amp; Stack
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimalist Key Metrics Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800/80">
+        <div class="p-5 rounded-xl bg-obsidian-900/70 border border-slate-800/80">
+          <div class="font-mono text-2xl font-bold text-slate-100">99.94%</div>
+          <div class="font-mono text-xs text-slate-400 mt-1">Inference SLA across 40M+ daily predictions</div>
+        </div>
+        <div class="p-5 rounded-xl bg-obsidian-900/70 border border-slate-800/80">
+          <div class="font-mono text-2xl font-bold text-accent-emerald">-34.2%</div>
+          <div class="font-mono text-xs text-slate-400 mt-1">Reduction in multi-horizon MAPE error</div>
+        </div>
+        <div class="p-5 rounded-xl bg-obsidian-900/70 border border-slate-800/80">
+          <div class="font-mono text-2xl font-bold text-accent-cyan">14 Papers</div>
+          <div class="font-mono text-xs text-slate-400 mt-1">Peer-reviewed publications in NeurIPS &amp; ICML</div>
+        </div>
+      </div>
+
+      <!-- Selected Work Preview Grid -->
+      <div class="space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-mono text-sm uppercase tracking-wider text-slate-400">// Selected Research &amp; Systems</h2>
+          <button 
+            type="button" 
+            onclick="navigateTo('projects-all')" 
+            class="font-mono text-xs text-accent-cyan hover:underline"
+          >
+            All case studies &rarr;
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Card 1 -->
+          <article 
+            onclick="navigateTo('project-causal')" 
+            class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800/90 hover:border-accent-cyan/50 transition-all duration-200 flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-slate-400 mb-3">
+                <span class="text-accent-emerald">01 / CAUSAL INFERENCE</span>
+                <span>2025</span>
+              </div>
+              <h3 class="font-mono text-lg font-semibold text-slate-100 group-hover:text-accent-cyan transition-colors">
+                Causal Pricing Engine
+              </h3>
+              <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Non-parametric Double Machine Learning (DML) framework estimating heterogeneous price elasticity across 12M active accounts.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-800/70 flex items-center justify-between font-mono text-xs text-slate-400">
+              <span>Python &bull; EconML &bull; Ray</span>
+              <span class="text-accent-cyan group-hover:translate-x-1 transition-transform">&rarr;</span>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article 
+            onclick="navigateTo('project-rag')" 
+            class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800/90 hover:border-accent-cyan/50 transition-all duration-200 flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-slate-400 mb-3">
+                <span class="text-accent-cyan">02 / BIOMEDICAL NLP</span>
+                <span>2024</span>
+              </div>
+              <h3 class="font-mono text-lg font-semibold text-slate-100 group-hover:text-accent-cyan transition-colors">
+                Clinical NLP &amp; GraphRAG
+              </h3>
+              <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Hybrid knowledge-graph and dense vector retrieval pipeline grounding oncology literature synthesis with zero-hallucination citations.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-800/70 flex items-center justify-between font-mono text-xs text-slate-400">
+              <span>PyTorch &bull; Neo4j &bull; vLLM</span>
+              <span class="text-accent-cyan group-hover:translate-x-1 transition-transform">&rarr;</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ALL PROJECTS DIRECTORY VIEW -->
+    <section id="view-projects-all" class="view-section hidden animate-fade-in space-y-8">
+      <div class="border-b border-slate-800 pb-6">
+        <div class="font-mono text-xs text-accent-cyan mb-2">~/projects</div>
+        <h1 class="font-mono text-2xl sm:text-4xl font-bold text-slate-50">Case Studies &amp; Architectures</h1>
+        <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+          Select any project below or from the navigation dropdown to inspect model architecture, validation benchmarks, and production deployment metrics.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Project 1 -->
+        <div onclick="navigateTo('project-causal')" class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-accent-cyan/60 transition">
+          <div class="font-mono text-xs text-accent-emerald mb-2">PROJECT 01</div>
+          <h2 class="font-mono text-xl font-semibold text-slate-100 group-hover:text-accent-cyan transition">Causal Pricing Engine</h2>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Heterogeneous treatment effect estimation for dynamic SaaS tier optimization using Double Machine Learning.</p>
+          <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">CausalML</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Spark</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Bayesian A/B</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div onclick="navigateTo('project-rag')" class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-accent-cyan/60 transition">
+          <div class="font-mono text-xs text-accent-cyan mb-2">PROJECT 02</div>
+          <h2 class="font-mono text-xl font-semibold text-slate-100 group-hover:text-accent-cyan transition">Clinical NLP &amp; GraphRAG</h2>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Ontology-constrained retrieval augmented generation over 3.2M PubMed clinical trial abstracts.</p>
+          <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">PyTorch</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Neo4j</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Qdrant</span>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div onclick="navigateTo('project-forecast')" class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-accent-cyan/60 transition">
+          <div class="font-mono text-xs text-accent-emerald mb-2">PROJECT 03</div>
+          <h2 class="font-mono text-xl font-semibold text-slate-100 group-hover:text-accent-cyan transition">Grid Load Forecasting</h2>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Probabilistic multi-horizon renewable energy demand forecasting using Temporal Fusion Transformers.</p>
+          <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">TFT</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">JAX</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Conformal Prediction</span>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div onclick="navigateTo('project-anomaly')" class="cursor-pointer group p-6 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-accent-cyan/60 transition">
+          <div class="font-mono text-xs text-accent-cyan mb-2">PROJECT 04</div>
+          <h2 class="font-mono text-xl font-semibold text-slate-100 group-hover:text-accent-cyan transition">Streaming Fraud Detection</h2>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Real-time inductive Graph Neural Network scoring high-velocity payment topologies in under 12ms.</p>
+          <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">DGL</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">Kafka</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800/90">ONNX Runtime</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INDIVIDUAL PROJECT DETAIL VIEWS (Triggered via Dropdown or Cards) -->
+    <section id="view-project-detail" class="view-section hidden animate-fade-in space-y-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-5">
+        <button 
+          type="button" 
+          onclick="navigateTo('projects-all')" 
+          class="font-mono text-xs text-accent-cyan hover:underline inline-flex items-center gap-1.5"
+        >
+          &larr; Back to All Projects
+        </button>
+        <span id="detail-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-accent-emerald">
+          PROJECT 01
+        </span>
+      </div>
+
+      <div class="space-y-4">
+        <h1 id="detail-title" class="font-mono text-2xl sm:text-4xl font-bold text-slate-50">
+          Causal Pricing Engine
+        </h1>
+        <p id="detail-subtitle" class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-3xl">
+          Estimating heterogeneous price elasticity across multi-tier enterprise subscriptions without randomized price discrimination.
+        </p>
+      </div>
+
+      <!-- Metrics Row -->
+      <div id="detail-metrics" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Technical Breakdown -->
+      <div class="p-6 sm:p-8 rounded-xl bg-obsidian-900 border border-slate-800 space-y-6">
+        <div>
+          <h2 class="font-mono text-sm uppercase tracking-wider text-accent-cyan mb-2">// Problem Formulation &amp; Methodology</h2>
+          <p id="detail-methodology" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h2 class="font-mono text-sm uppercase tracking-wider text-accent-emerald mb-2">// Production Architecture</h2>
+          <p id="detail-architecture" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-3">Core Stack</h3>
+          <div id="detail-stack" class="flex flex-wrap gap-2 font-mono text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABOUT VIEW -->
+    <section id="view-about" class="view-section hidden animate-fade-in space-y-10">
+      <div class="border-b border-slate-800 pb-6">
+        <div class="font-mono text-xs text-accent-emerald mb-2">~/about</div>
+        <h1 class="font-mono text-2xl sm:text-4xl font-bold text-slate-50">Background &amp; Technical Philosophy</h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-5 text-slate-300 text-sm sm:text-base leading-relaxed">
+          <p>
+            I believe rigorous statistical foundations matter more than model complexity. Before reaching for deep neural architectures, I focus on clean experimental design, causal identification, and uncertainty quantification.
+          </p>
+          <p>
+            Currently, I lead applied machine learning initiatives focusing on large-scale decision intelligence, bridging academic research with low-latency distributed engineering. Previously, I earned my Ph.D. in Computational Statistics and worked as a Senior Research Scientist building risk and forecasting engines.
+          </p>
+
+          <!-- Experience Timeline -->
+          <div class="pt-4 space-y-4">
+            <h2 class="font-mono text-sm uppercase tracking-wider text-slate-400">// Experience</h2>
+            
+            <div class="p-5 rounded-xl bg-obsidian-900 border border-slate-800/90">
+              <div class="flex flex-wrap justify-between items-baseline gap-2">
+                <h3 class="font-mono text-base font-semibold text-slate-100">Principal Data Scientist &bull; VectorScale AI</h3>
+                <span class="font-mono text-xs text-accent-cyan">2023 &mdash; Present</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-2">
+                Leading a 12-person ML science team designing causal pricing engines, GraphRAG clinical pipelines, and automated experiment evaluation platforms.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-obsidian-900 border border-slate-800/90">
+              <div class="flex flex-wrap justify-between items-baseline gap-2">
+                <h3 class="font-mono text-base font-semibold text-slate-100">Senior Quantitative Data Scientist &bull; Meridian FinTech</h3>
+                <span class="font-mono text-xs text-slate-400">2019 &mdash; 2023</span>
+              </div>
+              <p class="text-sm text-slate-400 mt-2">
+                Built real-time graph anomaly detectors and multi-horizon liquidity forecasting models processing $4B+ in daily transaction volume.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Toolkit Sidebar -->
+        <aside class="space-y-4">
+          <div class="p-5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-4">
+            <h2 class="font-mono text-sm font-semibold text-slate-100 border-b border-slate-800 pb-2.5">
+              Technical Toolkit
+            </h2>
+            
+            <div>
+              <div class="font-mono text-xs text-accent-cyan mb-1.5">Modeling &amp; Inference</div>
+              <p class="font-mono text-xs text-slate-400 leading-relaxed">
+                PyTorch, JAX, Scikit-Learn, EconML, Stan, PyMC, HuggingFace, vLLM
+              </p>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs text-accent-emerald mb-1.5">Data &amp; Distributed Systems</div>
+              <p class="font-mono text-xs text-slate-400 leading-relaxed">
+                Python, SQL, Rust, Apache Spark, Ray, Kafka, DuckDB, Snowflake
+              </p>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs text-accent-cyan mb-1.5">MLOps &amp; Infrastructure</div>
+              <p class="font-mono text-xs text-slate-400 leading-relaxed">
+                Docker, Kubernetes, MLflow, Weights &amp; Biases, ONNX, AWS SageMaker
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       CONTACT FOOTER (LinkedIn, GitHub & Direct Email Copy)
+       ===================================================================== -->
+  <footer class="border-t border-slate-800/80 bg-obsidian-950 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        
+        <!-- Left Status & Copyright -->
+        <div class="space-y-1.5">
+          <div class="font-mono text-sm font-medium text-slate-200">
+            Let&rsquo;s collaborate on high-leverage ML problems.
+          </div>
+          <p class="font-mono text-xs text-slate-500">
+            &copy; <span id="current-year"></span> Pacen Craghead. Engineered with minimalist precision.
+          </p>
+        </div>
+
+        <!-- Right Contact Links: LinkedIn, GitHub & Copy Email -->
+        <div class="flex flex-wrap items-center gap-3">
+          
+          <!-- Copy Email Utility Button -->
+          <button
+            type="button"
+            onclick="copyEmailAddress()"
+            class="font-mono text-xs px-3.5 py-2.5 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-accent-emerald hover:border-accent-emerald/50 transition inline-flex items-center gap-2"
+            title="Copy email address"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-email-label">pacen@craghead-ds.io</span>
+          </button>
+
+          <!-- GitHub Link -->
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub Profile"
+            class="font-mono text-xs px-4 py-2.5 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-200 hover:text-accent-cyan hover:border-accent-cyan/50 transition inline-flex items-center gap-2"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <!-- LinkedIn Link -->
+          <a
+            href="https://www.linkedin.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn Profile"
+            class="font-mono text-xs px-4 py-2.5 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-200 hover:text-accent-cyan hover:border-accent-cyan/50 transition inline-flex items-center gap-2"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE JAVASCRIPT (Routing, Dropdowns, Typewriter, Clipboard)
+       ===================================================================== -->
+  <script>
+    // ---------------------------------------------------------------------
+    // 1. Project Case Study Data Store
+    // ---------------------------------------------------------------------
+    const PROJECTS_DATA = {
+      'project-causal': {
+        badge: 'PROJECT 01 // CAUSAL INFERENCE',
+        title: 'Causal Pricing Engine',
+        subtitle: 'Non-parametric Double Machine Learning (DML) framework estimating heterogeneous price elasticity across 12M enterprise & self-serve accounts.',
+        metrics: [
+          { value: '+$11.4M', label: 'Annualized Net Revenue Lift' },
+          { value: '0.94', label: 'Uplift Qini Coefficient' },
+          { value: '< 18ms', label: 'P99 Policy Scoring Latency' }
+        ],
+        methodology: 'Replaced legacy heuristic elasticity curves with orthogonalized Double Machine Learning (EconML) combined with causal forests. By residualizing both treatment assignment and renewal outcomes against 140+ behavioral covariates, we isolated true price sensitivity free of selection bias.',
+        architecture: 'Daily feature pipelines run on Apache Spark and Ray clusters, updating posterior CATE (Conditional Average Treatment Effect) distributions. Policies are validated via interleaved ghost-bidding before automated rollout.',
+        stack: ['Python', 'EconML', 'LightGBM', 'Ray', 'Apache Spark', 'Bayesian A/B']
+      },
+      'project-rag': {
+        badge: 'PROJECT 02 // BIOMEDICAL NLP',
+        title: 'Clinical NLP & GraphRAG',
+        subtitle: 'Ontology-constrained Retrieval Augmented Generation grounding oncology trial synthesis with verifiable UMLS entity citations.',
+        metrics: [
+          { value: '98.7%', label: 'Citation Faithfulness Score' },
+          { value: '3.2M', label: 'Indexed Clinical Abstracts' },
+          { value: '-62%', label: 'Literature Review Turnaround' }
+        ],
+        methodology: 'Standard dense vector retrieval frequently conflates drug contraindications across trial phases. We engineered a hybrid retrieval architecture combining BioLinkBERT dense embeddings with multi-hop Neo4j biomedical knowledge graph traversals.',
+        architecture: 'Documents are parsed into structured entity-relation triplets, indexed in Qdrant and Neo4j, and synthesized via a quantized Llama-3-70B model served on vLLM with strict token-level citation verification.',
+        stack: ['PyTorch', 'Neo4j', 'Qdrant', 'vLLM', 'BioLinkBERT', 'FastAPI']
+      },
+      'project-forecast': {
+        badge: 'PROJECT 03 // TIME SERIES',
+        title: 'Grid Load Forecasting',
+        subtitle: 'Probabilistic multi-horizon renewable energy demand and wind-generation forecasting with calibrated prediction intervals.',
+        metrics: [
+          { value: '-34.2%', label: 'Reduction in P50 MAPE' },
+          { value: '95.1%', label: 'Empirical Interval Coverage' },
+          { value: '72 hrs', label: 'Forecast Horizon Granularity' }
+        ],
+        methodology: 'Designed a Temporal Fusion Transformer (TFT) augmented with Conformalized Quantile Regression (CQR) to deliver distribution-free uncertainty bounds across volatile regional microgrids.',
+        architecture: 'Ingests high-frequency SCADA telemetry and NWP meteorological grids every 5 minutes via Kafka, generating calibrated P10/P50/P90 dispatch schedules for automated battery storage bidding.',
+        stack: ['JAX', 'PyTorch Forecasting', 'Conformal Prediction', 'Kafka', 'DuckDB']
+      },
+      'project-anomaly': {
+        badge: 'PROJECT 04 // GRAPH ML',
+        title: 'Streaming Fraud Detection',
+        subtitle: 'Inductive Graph Neural Network detecting coordinated synthetic identity rings in real-time payment streams.',
+        metrics: [
+          { value: '11.8ms', label: 'End-to-End Inference Latency' },
+          { value: '+28%', label: 'Recall @ 0.1% False Positive Rate' },
+          { value: '$6.8M', label: 'Prevented Chargeback Losses' }
+        ],
+        methodology: 'Tabular gradient boosted trees missed multi-hop money-mule rings disguised as legitimate merchants. We formulated transaction streams as dynamic bipartite graphs and trained a GraphSAGE inductive encoder with temporal attention.',
+        architecture: 'Subgraph neighborhoods are maintained in an in-memory RedisGraph store and scored via an ONNX-compiled C++ inference microservice triggered synchronously on payment authorization.',
+        stack: ['DGL', 'PyTorch Geometric', 'ONNX Runtime', 'Kafka', 'Redis', 'Rust']
+      }
+    };
+
+    // ---------------------------------------------------------------------
+    // 2. Navigation & View Switching Logic
+    // ---------------------------------------------------------------------
+    function navigateTo(route) {
+      // Hide all view sections
+      document.querySelectorAll('.view-section').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      // Close desktop dropdown immediately on navigation
+      closeDesktopDropdown();
+
+      // Determine active tab styling
+      let activeTab = 'home';
+      if (route === 'about') {
+        activeTab = 'about';
+      } else if (route === 'projects-all' || route.startsWith('project-')) {
+        activeTab = 'projects';
+      }
+
+      updateActiveNavStyles(activeTab);
+
+      // Render target view
+      if (route === 'home') {
+        document.getElementById('view-home').classList.remove('hidden');
+      } else if (route === 'about') {
+        document.getElementById('view-about').classList.remove('hidden');
+      } else if (route === 'projects-all') {
+        document.getElementById('view-projects-all').classList.remove('hidden');
+      } else if (PROJECTS_DATA[route]) {
+        renderProjectDetail(PROJECTS_DATA[route]);
+        document.getElementById('view-project-detail').classList.remove('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateActiveNavStyles(activeTab) {
+      const tabs = ['home', 'projects', 'about'];
+      tabs.forEach(tab => {
+        const desktopBtn = document.getElementById(`nav-tab-${tab}`);
+        if (!desktopBtn) return;
+
+        if (tab === activeTab) {
+          desktopBtn.classList.remove('text-slate-400', 'border-transparent');
+          desktopBtn.classList.add('text-accent-cyan', 'bg-slate-900/90', 'border-slate-800');
+        } else {
+          desktopBtn.classList.remove('text-accent-cyan', 'bg-slate-900/90', 'border-slate-800');
+          desktopBtn.classList.add('text-slate-400', 'border-transparent');
+        }
+      });
+    }
+
+    function renderProjectDetail(project) {
+      document.getElementById('detail-badge').textContent = project.badge;
+      document.getElementById('detail-title').textContent = project.title;
+      document.getElementById('detail-subtitle').textContent = project.subtitle;
+      document.getElementById('detail-methodology').textContent = project.methodology;
+      document.getElementById('detail-architecture').textContent = project.architecture;
+
+      // Render metrics cards
+      const metricsContainer = document.getElementById('detail-metrics');
+      metricsContainer.innerHTML = project.metrics.map(m => `
+        <div class="p-5 rounded-xl bg-obsidian-900 border border-slate-800">
+          <div class="font-mono text-2xl font-bold text-accent-cyan">${m.value}</div>
+          <div class="font-mono text-xs text-slate-400 mt-1">${m.label}</div>
+        </div>
+      `).join('');
+
+      // Render stack pills
+      const stackContainer = document.getElementById('detail-stack');
+      stackContainer.innerHTML = project.stack.map(tech => `
+        <span class="px-3 py-1.5 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-200">${tech}</span>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // 3. Desktop Dropdown Hover & Click Handling
+    // ---------------------------------------------------------------------
+    let dropdownCloseTimeout = null;
+    let isDesktopDropdownOpen = false;
+
+    function openDesktopDropdown() {
+      if (dropdownCloseTimeout) {
+        clearTimeout(dropdownCloseTimeout);
+        dropdownCloseTimeout = null;
+      }
+      const menu = document.getElementById('desktop-projects-menu');
+      const btn = document.getElementById('nav-tab-projects');
+      const chevron = document.getElementById('desktop-dropdown-chevron');
+
+      menu.classList.remove('hidden');
+      // Trigger micro-animation frame
+      requestAnimationFrame(() => {
+        menu.classList.remove('opacity-0', 'translate-y-1');
+        menu.classList.add('opacity-100', 'translate-y-0');
+      });
+      btn.setAttribute('aria-expanded', 'true');
+      chevron.classList.add('rotate-180', 'text-accent-cyan');
+      isDesktopDropdownOpen = true;
+    }
+
+    function closeDesktopDropdownWithDelay() {
+      dropdownCloseTimeout = setTimeout(() => {
+        closeDesktopDropdown();
+      }, 160);
+    }
+
+    function closeDesktopDropdown() {
+      const menu = document.getElementById('desktop-projects-menu');
+      const btn = document.getElementById('nav-tab-projects');
+      const chevron = document.getElementById('desktop-dropdown-chevron');
+
+      menu.classList.add('opacity-0', 'translate-y-1');
+      menu.classList.remove('opacity-100', 'translate-y-0');
+      btn.setAttribute('aria-expanded', 'false');
+      chevron.classList.remove('rotate-180', 'text-accent-cyan');
+      isDesktopDropdownOpen = false;
+
+      setTimeout(() => {
+        if (!isDesktopDropdownOpen) {
+          menu.classList.add('hidden');
+        }
+      }, 180);
+    }
+
+    function toggleDesktopDropdown(event) {
+      event.stopPropagation();
+      if (isDesktopDropdownOpen) {
+        closeDesktopDropdown();
+      } else {
+        openDesktopDropdown();
+      }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (event) => {
+      const wrapper = document.getElementById('desktop-projects-wrapper');
+      if (wrapper && !wrapper.contains(event.target) && isDesktopDropdownOpen) {
+        closeDesktopDropdown();
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // 4. Mobile Hamburger & Accordion Controls
+    // ---------------------------------------------------------------------
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconHamburger = document.getElementById('icon-hamburger');
+      const iconClose = document.getElementById('icon-close');
+
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        iconHamburger.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      } else {
+        closeMobileMenu();
+      }
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconHamburger = document.getElementById('icon-hamburger');
+      const iconClose = document.getElementById('icon-close');
+
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      iconHamburger.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+    }
+
+    function toggleMobileProjectsAccordion() {
+      const list = document.getElementById('mobile-projects-list');
+      const btn = document.getElementById('mobile-tab-projects');
+      const chevron = document.getElementById('mobile-projects-chevron');
+
+      const isHidden = list.classList.contains('hidden');
+      if (isHidden) {
+        list.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        chevron.classList.add('rotate-180', 'text-accent-cyan');
+      } else {
+        list.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        chevron.classList.remove('rotate-180', 'text-accent-cyan');
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 5. Typewriter Effect for Hero Tagline
+    // ---------------------------------------------------------------------
+    const PHRASES = [
+      'Causal Inference & Statistical ML.',
+      'Production LLM & GraphRAG Systems.',
+      'Probabilistic Time-Series Forecasting.',
+      'Turning Raw Telemetry into Decisions.'
+    ];
+
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function runTypewriter() {
+      const target = document.getElementById('typewriter-text');
+      if (!target) return;
+
+      const currentPhrase = PHRASES[phraseIndex];
+
+      if (isDeleting) {
+        target.textContent = currentPhrase.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        target.textContent = currentPhrase.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typingSpeed = isDeleting ? 32 : 58;
+
+      if (!isDeleting && charIndex === currentPhrase.length) {
+        typingSpeed = 2200; // Pause at full sentence
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % PHRASES.length;
+        typingSpeed = 350;
+      }
+
+      setTimeout(runTypewriter, typingSpeed);
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. Clipboard Email Utility (Iframe-safe execCommand fallback)
+    // ---------------------------------------------------------------------
+    function copyEmailAddress() {
+      const email = 'pacen@craghead-ds.io';
+      const label = document.getElementById('copy-email-label');
+
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = email;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        label.textContent = 'Copied to clipboard!';
+        label.classList.add('text-accent-emerald');
+        setTimeout(() => {
+          label.textContent = email;
+          label.classList.remove('text-accent-emerald');
+        }, 2000);
+      } catch (err) {
+        label.textContent = email;
+      }
+    }
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      runTypewriter();
+    });
+  </script>
+</body>
+</html>
